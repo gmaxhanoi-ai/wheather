@@ -12,6 +12,8 @@
       width: 100%;
       height: 100%;
       background-color: #000000;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
       overflow: hidden;
     }
     table {
@@ -27,6 +29,12 @@
       width: 180px;
       height: 180px;
       border: none;
+      display: block;
+      margin: 0 auto 12px auto;
+    }
+    #status {
+      font-size: 20px;
+      color: #cccccc;
     }
   </style>
 </head>
@@ -34,35 +42,50 @@
   <table>
     <tr>
       <td>
-        <!-- Hiển thị mặc định icon bầu trời quang đãng để tránh lỗi ảnh vỡ lúc mới tải trang -->
-        <img id="weather-img" src="http://openweathermap.org/img/wn/01d@4x.png" alt="Weather">
+        <img id="weather-img" src="https://openweathermap.org/img/wn/01d@4x.png" alt="Weather">
+        <div id="status">Dang tai du lieu...</div>
       </td>
     </tr>
   </table>
 
   <script type="text/javascript">
-    // Thay YOUR_API_KEY bằng key của bạn (đang cấu hình mặc định cho Hà Nội)
-    var API_URL = "http://api.openweathermap.org/data/2.5/weather?q=Hanoi&appid=YOUR_API_KEY";
+    // Thay YOUR_API_KEY bang API key OpenWeatherMap that cua ban
+    var API_KEY = "YOUR_API_KEY";
+    var CITY = "Hanoi";
+    var API_URL = "https://api.openweathermap.org/data/2.5/weather?q=" + CITY + "&appid=" + API_KEY + "&units=metric";
 
     function updateWeather() {
+      var statusEl = document.getElementById("status");
+      if (!API_KEY || API_KEY === "YOUR_API_KEY") {
+        statusEl.innerHTML = "Chua gan API_KEY (dang hien thi mau)";
+        return;
+      }
+
       var xhr = new XMLHttpRequest();
       xhr.open("GET", API_URL, true);
       xhr.onreadystatechange = function() {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-          try {
-            var data = JSON.parse(xhr.responseText);
-            if (data && data.weather && data.weather.length > 0) {
-              var iconCode = data.weather[0].icon;
-              document.getElementById("weather-img").src = "http://openweathermap.org/img/wn/" + iconCode + "@4x.png";
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            try {
+              var data = JSON.parse(xhr.responseText);
+              if (data && data.weather && data.weather.length > 0) {
+                var iconCode = data.weather[0].icon;
+                document.getElementById("weather-img").src = "https://openweathermap.org/img/wn/" + iconCode + "@4x.png";
+                var temp = data.main ? Math.round(data.main.temp) + "°C - " : "";
+                statusEl.innerHTML = temp + data.weather[0].description;
+              }
+            } catch (e) {
+              statusEl.innerHTML = "Loi doc du lieu";
             }
-          } catch (e) {}
+          } else {
+            statusEl.innerHTML = "Loi ket noi API (" + xhr.status + ")";
+          }
         }
       };
       xhr.send();
     }
 
     updateWeather();
-    // Cập nhật mỗi 15 phút
     setInterval(updateWeather, 900000);
   </script>
 </body>
