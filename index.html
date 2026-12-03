@@ -34,15 +34,15 @@
   <table>
     <tr>
       <td>
-        <img id="weather-img" src="http://openweathermap.org" alt="Weather">
+        <!-- Hiển thị mặc định icon bầu trời quang đãng để tránh lỗi ảnh vỡ lúc mới tải trang -->
+        <img id="weather-img" src="http://openweathermap.org/img/wn/01d@4x.png" alt="Weather">
       </td>
     </tr>
   </table>
 
   <script type="text/javascript">
-    // Dùng API OpenWeatherMap hỗ trợ HTTP (không bị chặn SSL trên Lumia)
-    // Thay YOUR_API_KEY bằng key miễn phí hoặc dùng tạm key test công khai bên dưới
-    var API_URL = "http://openweathermap.org";
+    // Thay YOUR_API_KEY bằng key của bạn (đang cấu hình mặc định cho Hà Nội)
+    var API_URL = "http://api.openweathermap.org/data/2.5/weather?q=Hanoi&appid=YOUR_API_KEY";
 
     function updateWeather() {
       var xhr = new XMLHttpRequest();
@@ -53,7 +53,7 @@
             var data = JSON.parse(xhr.responseText);
             if (data && data.weather && data.weather.length > 0) {
               var iconCode = data.weather[0].icon;
-              document.getElementById("weather-img").src = "http://openweathermap.org" + iconCode + "@4x.png";
+              document.getElementById("weather-img").src = "http://openweathermap.org/img/wn/" + iconCode + "@4x.png";
             }
           } catch (e) {}
         }
@@ -67,4 +67,3 @@
   </script>
 </body>
 </html>
-ải
