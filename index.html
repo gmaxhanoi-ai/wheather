@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thoi Tiet Ha Noi</title>
+  <title>Thoi Tiet Lumia</title>
   <style>
     html, body {
       margin: 0;
@@ -26,14 +26,14 @@
       vertical-align: middle;
     }
     img {
-      width: 180px;
-      height: 180px;
+      width: 160px;
+      height: 160px;
       border: none;
       display: block;
-      margin: 0 auto 12px auto;
+      margin: 0 auto 10px auto;
     }
     #status {
-      font-size: 24px;
+      font-size: 22px;
       color: #ffffff;
     }
   </style>
@@ -42,26 +42,15 @@
   <table>
     <tr>
       <td>
-        <img id="weather-img" src="https://openweathermap.org/img/wn/02d@4x.png" alt="Weather">
-        <div id="status">Dang tai thoi tiet...</div>
+        <img id="weather-img" src="http://openweathermap.org/img/wn/02d@4x.png" alt="Weather">
+        <div id="status">Dang tai...</div>
       </td>
     </tr>
   </table>
 
   <script type="text/javascript">
-    var API_URL = "https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current_weather=true";
-
-    function mapWeather(code, isDay) {
-      var suffix = isDay === 1 ? "d" : "n";
-      if (code === 0) return { icon: "01" + suffix, text: "Troi quang" };
-      if (code <= 3) return { icon: "02" + suffix, text: "Co may" };
-      if (code === 45 || code === 48) return { icon: "50" + suffix, text: "Suong mu" };
-      if (code >= 51 && code <= 67) return { icon: "10" + suffix, text: "Co mua" };
-      if (code >= 71 && code <= 77) return { icon: "13" + suffix, text: "Tuyet roi" };
-      if (code >= 80 && code <= 82) return { icon: "09" + suffix, text: "Mua rao" };
-      if (code >= 95) return { icon: "11" + suffix, text: "Mua dong" };
-      return { icon: "03" + suffix, text: "Nhieu may" };
-    }
+    var API_KEY = "YOUR_API_KEY";
+    var API_URL = "http://api.openweathermap.org/data/2.5/weather?q=Hanoi&appid=" + API_KEY + "&units=metric";
 
     function updateWeather() {
       var statusEl = document.getElementById("status");
@@ -72,14 +61,11 @@
           if (xhr.status === 200) {
             try {
               var data = JSON.parse(xhr.responseText);
-              if (data && data.current_weather) {
-                var cw = data.current_weather;
-                var info = mapWeather(cw.weathercode, cw.is_day);
-                document.getElementById("weather-img").src = "https://openweathermap.org/img/wn/" + info.icon + "@4x.png";
-                statusEl.innerHTML = Math.round(cw.temperature) + "°C - " + info.text;
-              }
+              var iconCode = data.weather[0].icon;
+              document.getElementById("weather-img").src = "http://openweathermap.org/img/wn/" + iconCode + "@4x.png";
+              statusEl.innerHTML = Math.round(data.main.temp) + "°C - " + data.weather[0].main;
             } catch (e) {
-              statusEl.innerHTML = "Loi doc du lieu";
+              statusEl.innerHTML = "Loi du lieu";
             }
           } else {
             statusEl.innerHTML = "Loi ket noi (" + xhr.status + ")";
